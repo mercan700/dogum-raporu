@@ -1,0 +1,26 @@
+{
+  "name": "dogum-raporu",
+  "version": "1.0.0",
+  "description": "Builds a long, personal birth report in Turkish as a web page. Compares 12 traditions, from Western and Vedic astrology to ebced, BaZi, Human Design and tarot. For fun and self-reflection.",
+  "author": {
+    "name": "coraltechh"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": "https://github.com/mercan700/dogum-raporu",
+  "keywords": [
+    "astroloji",
+    "dogum-haritasi",
+    "ebced",
+    "yildizname",
+    "numeroloji",
+    "burc",
+    "astrology",
+    "natal-chart",
+    "bazi",
+    "vedic-astrology",
+    "human-design",
+    "tarot",
+    "turkish",
+    "claude-skill"
+  ]
+}

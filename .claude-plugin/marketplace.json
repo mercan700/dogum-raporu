@@ -1,0 +1,14 @@
+{
+  "name": "dogum-raporu",
+  "owner": {
+    "name": "coraltechh"
+  },
+  "description": "Türkçe doğum raporu hazırlayan Claude eklentisi.",
+  "plugins": [
+    {
+      "name": "dogum-raporu",
+      "source": "./",
+      "description": "Builds a long, personal birth report in Turkish as a web page. Compares 12 traditions, from Western and Vedic astrology to ebced, BaZi, Human Design and tarot. For fun and self-reflection."
+    }
+  ]
+}
