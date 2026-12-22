@@ -1,7 +1,7 @@
 """Usage: render.py data.json reading.json out.html"""
 import json,sys,math,html
 from datetime import date,datetime,timedelta
-import engine as E,meanings as M
+import engine as E,meanings as M,life_view as V
 sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
 d=json.load(open(sys.argv[1],encoding="utf-8")); r=json.load(open(sys.argv[2],encoding="utf-8")); h=html.escape
 w=d["bati"]; g=w["gezegenler"]; UNK=d["girdi"]["saat_bilinmiyor"]; asc=0 if UNK else w["yukselen"]["lon"]; TS="\ufe0e"
@@ -91,25 +91,29 @@ wheel_html="" if UNK else f'<h2>Doğum haritan</h2><div class="wheel">{wheel()}<
 UN={"bati.gezegenler.Ay.burc":"Ay burcu","bati.gezegenler.Güneş.burc":"Güneş burcu","vedik.nakshatra":"Ay konağı","vedik.gezegenler.Ay.burc":"Vedik Ay burcu","human_design.tip":"Human Design tipi","human_design.otorite":"Human Design otoritesi","human_design.profil":"Human Design profili","derin.ay_fazi":"Ay evresi"}
 if UNK: sens="".join(f"<tr><th>{UN[a]}</th><td>{' ya da '.join(q)}</td></tr>" for a,q in d["belirsiz"].items() if a in UN)+"<tr><th>Hesaplanamayanlar</th><td>Yükselen, evler, Zi Wei, BaZi saat sütunu, Vedik dönemler</td></tr>"
 sens_html=f'<h2>{"Saat bilinmediği için kesinleşmeyenler" if UNK else "Saat biraz kayarsa"}</h2><div class="scroll"><table>{sens}</table></div>' if sens else ""
-page=f"""<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{h(d["girdi"]["isim"])}, doğduğun an</title><style>{css}</style>
+page=f"""<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{h(d["girdi"]["isim"])}, doğduğun an</title><style>{css}{V.CSS}</style>
 <header class="hero"><div class="wrap"><div><h1>{h(d["girdi"]["isim"])}</h1><p class="sub">{tr(born.isoformat())} {GUN[born.weekday()]}, {h(d["girdi"]["yer"])}</p><p>{h(r["giris"])}</p></div>{sky_html}</div></header>
-<main class="wrap"><h2>Senin genel profilin</h2><div class="prof">{"".join(f"<h3>{h(x['baslik'])}</h3>"+"".join(f"<p>{h(q)}</p>" for q in x["metin"]) for x in r["profil"])}</div>
-<h2>Seni nadir yapan şeyler</h2><p>{D["ornek"]} rastgele doğumla karşılaştırdık. Büyük sayı, daha az rastlanan demek.</p><div class="tiles">{"".join(f"<div><b>{a}</b>{h(t)}</div>" for a,t in rare)}</div><p class="note" style="margin-top:18px">Bu kadar çok parça birleşince her insan nadir çıkar. Yine de hangi parçaların seni ayırdığını görmek güzel.</p>
-<h2>Sana tavsiyeler</h2>{"".join(f'<section class="tav"><h3>{h(x["baslik"])}</h3>'+"".join(f"<p>{h(q)}</p>" for q in x["metin"])+("<dl>"+"".join(f"<dt>{h(a)}</dt><dd>{h(t)}</dd>" for a,t in x["liste"])+"</dl>" if x["liste"] else "")+"".join(f"<p>{h(q)}</p>" for q in x.get("son",[]))+"</section>" for x in r["tavsiye"])}<p class="note">Bu tavsiyeler haritaların anlattığı karakterden çıkarıldı. Fikir vermesi için oku, asıl kararı kendi deneyimine göre ver.</p>
-<h2>Haritaların tek tek ne diyor?</h2><p class="note">Her işaretin önce genelde ne anlama geldiğini, sonra sende neye karşılık geldiğini yazdık. Uyup uymadığını işaretleyebilirsin.</p>
-<nav>{"".join(f'<a href="#s{i}">{h(x["ad"])}</a>' for i,x in enumerate(r["sistemler"]))}</nav>
-{"".join(f'<section class="card" id="s{i}"><h3>{h(x["ad"])}</h3><p class="ned">{h(x["nedir"])}</p>'+"".join(f'<div class="it"><h4>{h(q["ad"])}</h4><p>{h(q["genel"])}</p><p class="sen"><b>Sende:</b> {h(q["sende"])}</p></div>' for q in x["maddeler"])+f'<p class="cmp"><b>Kıyaslama:</b> {h(x["kiyas"])}</p><div class="act"><button data-v="1" aria-pressed="false">Aynen ben</button><button data-v="0" aria-pressed="false">Alakası yok</button></div></section>' for i,x in enumerate(r["sistemler"]))}<p id="skor" aria-live="polite"></p>
-<h2>Hepsini yan yana koyunca</h2><p>Her satırda iki uç var. Kaç sistemin hangi tarafta olduğunu gösteriyor, kalanlar o konuda net konuşmuyor.</p>{duel()}
+<main class="wrap"><h2>Kısaca sen</h2><ul class="oz">{"".join(f"<li>{h(x)}</li>" for x in r["ozet"])}</ul>
+<h2>Seni biraz daha anlatalım</h2><div class="prof">{"".join(f"<h3>{h(x['baslik'])}</h3>"+"".join(f"<p>{h(q)}</p>" for q in x["metin"])+V.source(x["kaynak"]) for x in r["profil"])}</div>
+<h2>Sana tavsiyeler</h2>{"".join(f'<section class="tav"><h3>{h(x["baslik"])}</h3>'+"".join(f"<p>{h(q)}</p>" for q in x["metin"])+("<dl>"+"".join(f"<dt>{h(a)}</dt><dd>{h(t)}</dd>" for a,t in x["liste"])+"</dl>" if x["liste"] else "")+"".join(f"<p>{h(q)}</p>" for q in x.get("son",[]))+V.source(x["kaynak"])+"</section>" for x in r["tavsiye"])}<p class="note">Bu tavsiyeler haritaların anlattığı karakterden çıkarıldı. Fikir vermesi için oku, asıl kararı kendi deneyimine göre ver.</p>
+{V.section(d,r)}
 <h2>Belki bilmiyordun</h2><div class="tiles">{"".join(f"<div><b>{h(a)}</b>{h(t)}</div>" for a,t in tiles)}</div><div class="sur" style="margin-top:34px">{"".join(f"<p>{h(x)}</p>" for x in r["surpriz"])}</div>
 <h2>Sırada ne var?</h2><div class="cal">{"".join(f"<b>{h(a)}</b><p>{h(t)}</p>" for a,t in r["takvim"])}</div>
 <h2>Seni iyi tanıyan birine sor</h2><p>Haritalardan daha güvenilir bir kaynaktır.</p><ol>{"".join(f"<li>{h(x)}</li>" for x in r["sorular"])}</ol>
-<details><summary>Meraklısına: işin mutfağı</summary>
+<h2>Meraklısına: haritalar tek tek</h2><p class="note">Yukarıdaki her şey bu haritalardan çıktı. Hepsini okuman gerekmiyor, merak ettiğini aç.</p>
+{"".join(f'<details class="card" id="s{i}"><summary>{h(x["ad"])}</summary><p class="ned">{h(x["nedir"])}</p>'+"".join(f'<div class="it"><h4>{h(q["ad"])}</h4><p>{h(q["genel"])}</p><p class="sen"><b>Sende:</b> {h(q["sende"])}</p></div>' for q in x["maddeler"])+f'<p class="cmp"><b>Kıyaslama:</b> {h(x["kiyas"])}</p><div class="act"><button data-v="1" aria-pressed="false">Aynen ben</button><button data-v="0" aria-pressed="false">Alakası yok</button></div></details>' for i,x in enumerate(r["sistemler"]))}<p id="skor" aria-live="polite"></p>
+<details><summary>İşin mutfağı: ham hesaplar ve karşılaştırmalar</summary>
+{V.bands(d)}
+<h2>Seni nadir yapan şeyler</h2><p>{D["ornek"]} rastgele doğumla karşılaştırdık. Büyük sayı, daha az rastlanan demek.</p><div class="tiles">{"".join(f"<div><b>{a}</b>{h(t)}</div>" for a,t in rare)}</div><p class="note" style="margin-top:18px">Bu kadar çok parça birleşince her insan nadir çıkar. Yine de hangi parçaların seni ayırdığını görmek güzel.</p>
+<h2>Hepsini yan yana koyunca</h2><p>Her satırda iki uç var. Kaç sistemin hangi tarafta olduğunu gösteriyor, kalanlar o konuda net konuşmuyor.</p>{duel()}
+
 {wheel_html}
 <h2>Kim ne dedi?</h2><div class="scroll"><table>{matrix()}</table></div><p class="note">"Koşullu" olanlar isim yazımı veya doğum saati değişince düşüyor.</p>
 <h2>Bu uyum ne kadar özel?</h2><p>Aynı yöntemi {k["sahte_test"]["ornek"]} rastgele doğumda denedik, ortalama {f(k["sahte_test"]["rastgele_ortalama"])} ortak özellik çıktı. Sende {k["sahte_test"]["ortak"]} çıktı, {len(solid)} tanesi her varsayımda ayakta kaldı. Rastgele doğumların yüzde {f(min(al)) if min(al)==max(al) else f(min(al))+" ile "+f(max(al))} kadarı en az senin kadar uyum gösteriyor.</p><p>Sistemler birbirinden bağımsız da değil. Çoğu aynı doğum tarihini kullanıyor, Vedik ve yıldızname Batı burçlarının anlamlarını, tarot da numerolojinin rakamlarını paylaşıyor.</p>
 {sens_html}<h2>Tarihler</h2><div class="scroll"><table>{when}</table></div>
 <h2>Ham sonuçlar</h2><div class="facts">{"".join(f"<div><h3>{a}</h3><ul>"+"".join(f"<li>{h(x)}</li>" for x in v)+"</ul></div>" for a,v in facts)}</div></details>
-<p class="note" style="padding-bottom:50px">Gökyüzü hesapları gerçek. Yorumlar ise eski geleneklerin sözü, bilimsel dayanakları yok. Keyfini çıkar, ama sağlık, para ya da hukuk kararını buna göre verme.</p></main><script>{js}</script></html>"""
+<p class="note" style="padding-bottom:50px">Gökyüzü hesapları gerçek. Yorumlar ise eski geleneklerin sözü, bilimsel dayanakları yok. Keyfini çıkar, ama sağlık, para ya da hukuk kararını buna göre verme.</p></main><script>{js}
+{V.JS if "yasam" in d else ""}</script></html>"""
 import check
 bad=check.problems(d,r)
 if bad: sys.exit("Metinde düzeltilecekler var, sayfa yazılmadı:\n- "+"\n- ".join(bad))

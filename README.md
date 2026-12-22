@@ -6,8 +6,10 @@ Claude için bir eklenti. Doğum tarihini, saatini, yerini ve adını verirsin, 
 
 Raporda şunlar var:
 
+- kısa bir özet ve terimsiz, sade bir anlatım; kaynağını merak eden "Nereden çıktı?" satırını açar
 - genel profilin: insanların gördüğü sen, evdeki sen, zihnin, duyguların, çelişkilerin
 - iş, ilişki, özel hayat ve para için tavsiyeler
+- hayatının dönüm noktaları: hangi yaşlarda kırılma görünüyor, kariyer, ilişki ve ev tarafında hangi dönem neyi anlatıyor
 - her haritadaki işaretlerin genel anlamı ve sende neye karşılık geldiği
 - haritaların anlaştığı ve ayrıldığı yerler
 - seni nadir yapan özellikler, 6000 rastgele doğumla karşılaştırılarak
@@ -47,7 +49,9 @@ Rapor uzundur ve Claude kullanım hakkının bir kısmını harcar. Sınıra tak
 
 ## Ne kadar doğru?
 
-Gökyüzü ve takvim hesaplarını Claude değil, buradaki kod yapar. Gezegen konumları NASA/JPL Horizons ile iki tarihte karşılaştırıldı, en büyük fark 0,29 yay dakikasıydı. Yükselen, evler, Zi Wei ve Human Design sonuçları 300 rastgele doğumda başka açık kaynak programlarla tuttu. Maya, tarot ve Vedik dönem hesapları bu kadar kapsamlı denenmedi.
+Gökyüzü ve takvim hesaplarını Claude değil, buradaki kod yapar. Gezegen konumları NASA/JPL Horizons ile iki tarihte karşılaştırıldı, en büyük fark 0,29 yay dakikasıydı. Yükselen, evler, Zi Wei ve Human Design sonuçları 300 rastgele doğumda başka açık kaynak programlarla tuttu. BaZi ve Zi Wei on yıllık dönemleri 300 rastgele doğumda iki açık kaynak kütüphaneyle tuttu. Maya, tarot, Vedik dönem ve ilerletilmiş harita hesapları bu kadar kapsamlı denenmedi.
+
+Kırılma yaşları, farklı sistemlerdeki dönem değişimlerinin ve yavaş gezegen geçişlerinin bir yıl içinde üst üste geldiği yerlerdir. Hangi olaya ne kadar ağırlık verildiği bizim seçimimizdir. Bu yaşlarda gerçekten bir şey olduğunu gösteren bir kanıt yoktur, rapor da kesin olay söylemez.
 
 Yorumlar eski geleneklerin sözüdür, bilimsel dayanakları yoktur ve kaynak kitaplarla tek tek karşılaştırılmadı. Eğlenmek ve kendin üzerine düşünmek için oku. Sağlık, para ya da hukuk kararını buna göre verme.
 

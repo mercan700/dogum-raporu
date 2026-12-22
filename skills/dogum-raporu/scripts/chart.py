@@ -2,10 +2,10 @@
 Hour unknown: give the date alone (--birth 1990-05-17). Works with the Python standard library, nothing to install."""
 import argparse,json,itertools,pathlib,sys
 from datetime import date,timedelta
-import engine as E,engine2 as F,engine3 as G,compare as C,timeless as T
+import engine as E,engine2 as F,engine3 as G,compare as C,timeless as T,life as Y
 sys.stdout.reconfigure(encoding="utf-8"); p=argparse.ArgumentParser(); a=p.add_argument
 a("--birth",required=True); a("--tz",default="Europe/Istanbul"); a("--lat",type=float,required=True); a("--lon",type=float,required=True); a("--place",default="")
-a("--name",required=True); a("--name-ar"); a("--mother-ar",help="spellings separated by |, preferred first"); a("--margin",type=int,default=0,help="uncertainty in minutes"); a("--out",required=True)
+a("--name",required=True); a("--name-ar"); a("--mother-ar",help="spellings separated by |, preferred first"); a("--margin",type=int,default=0,help="uncertainty in minutes"); a("--gender",choices=["kadin","erkek"],help="used only for the direction of the ten-year periods in BaZi and Zi Wei; leave out if not given"); a("--out",required=True)
 o=p.parse_args(); UNK="T" not in o.birth and ":" not in o.birth; l,u=E.local_to_utc(o.birth+("T12:00" if UNK else ""),o.tz); y=date.today().year
 def core(l,u):
     w=E.western(u,o.lat,o.lon); return {"bati":w,"yildizlar":E.fixed_stars(u,w),**C.extra(u,l,w,o.lon)}
@@ -19,7 +19,7 @@ def write(d):
     print(json.dumps({"yazildi":o.out,"saglam_ortak":d["saglam_ortak"],"belirsiz":d.get("belirsiz")},ensure_ascii=False))
 if UNK:
     c,day,hd=T.build(core,l,u); d={"girdi":G0,**c,**B,"saturn_donusu":E.saturn_return(u)}
-    t=F.timing(u,l,day[12]["bati"],date.today()); t.pop("profeksiyon"); t["transitler"]=[x for x in t["transitler"] if x["nokta"] not in T.ANG]; d["zamanlama"]=t
+    t=F.timing(u,l,day[12]["bati"],date.today()); t.pop("profeksiyon"); t["transitler"]=[x for x in t["transitler"] if x["nokta"] not in T.ANG]; d["zamanlama"]=t; d["yasam"]=Y.life(d,day[12]["bati"],u,l,date.today(),o.gender)
     b,v,h=d["bati"]["gezegenler"],d["vedik"],d["human_design"]; f={}
     if "burc" in b["Güneş"]: f["gunes"]=b["Güneş"]["burc"]
     if "burc" in b["Ay"]: f["ay"]=b["Ay"]["burc"]
@@ -47,7 +47,7 @@ if o.margin:
         c=core(l+timedelta(minutes=m),u+timedelta(minutes=m)); g=c["bati"]["gezegenler"]
         s.append({"dk":m,"yukselen":c["bati"]["yukselen"]["burc"],"tepe":c["bati"]["tepe"]["burc"],"gunes_ev":g["Güneş"]["ev"],"ay_ev":g["Ay"]["ev"],"bazi_saat":c["bazi"]["saat"]["dal"],"vedik_yukselen":c["vedik"]["yukselen"]["burc"],"nakshatra":c["vedik"]["nakshatra"],"ziwei":" ve ".join(c["ziwei"]["hayat_yildizlari"]),"hd_tip":c["human_design"]["tip"]+", "+c["human_design"]["otorite"],"hd_profil":c["human_design"]["profil"]})
     d["hassasiyet"]={k:[(list(q)[0]["dk"],kk) for kk,q in itertools.groupby(s,key=lambda x:x[k])] for k in list(s[0])[1:]}
-d["derin"]=G.deep(d,u,l)
+d["derin"]=G.deep(d,u,l); d["yasam"]=Y.life(d,d["bati"],u,l,date.today(),o.gender)
 d["karsilastirma"]=C.compare(d)
 # robustness: repeat with every name spelling and with the edges of the time window
 alt=[]

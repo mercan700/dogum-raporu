@@ -15,5 +15,5 @@ jobs:
       - run: python skills/dogum-raporu/tests/test_engine.py
         env:
           PYTHONUTF8: "1"
-      - run: python skills/dogum-raporu/scripts/chart.py --birth 1985-07-15T23:40 --lat 41.01 --lon 28.98 --name Deniz --margin 15 --out known.json
-      - run: python skills/dogum-raporu/scripts/chart.py --birth 1991-08-24 --lat 38.42 --lon 27.14 --name Deniz --out unknown.json
+      - run: python skills/dogum-raporu/scripts/chart.py --birth 1980-01-01T12:00 --lat 41.01 --lon 28.98 --name Deniz --margin 15 --gender kadin --out known.json
+      - run: python skills/dogum-raporu/scripts/chart.py --birth 1980-07-01 --lat 38.42 --lon 27.14 --name Deniz --out unknown.json
